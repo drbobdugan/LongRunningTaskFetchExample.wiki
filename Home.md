@@ -26,23 +26,19 @@ The xcode project should be imported into xcode and can be run from xcode (lots 
 - `URL`: enter the domain name or IP address of the web server you will upload the file to
 - `Data`: the server response from the fetch request
 
-Once the `Start Data Task` button is pressed an data task runs in the application's **foreground**.  The data task sends an HTTP POST request to the server to upload a large block of data (~11MB).  While the application is in foreground -> periodically updates upload status via `NSURLSessionTaskDelegate -> URLSession:task:didSendBodyData:totalBytesSent:totalBytesExpectedToSend:`
+To start the long running task background fetch use the xcode `Debug -> Simulate Background Fetch`.  This will put the application in the background and invoke `UIApplicationDelegate -> application:performFetchWithCompletionHandler:` which will start the background fetch.
 
-To get feedback about the data task upload you can use a network proxy via OSX terminal window command `rvictl -s [your ios device UDID]` and Wireshark (on network device rvi0) to watch network traffic you can see the data task upload is occurring.  Tell Wireshark to filter only traffic between the phone, the ip address of the server you are uploading the document to, and the port the server is listening on:
-<img src="http://www.stonehill.edu/compsci/bdugan/NSURLSessionUploadTaskExample/Wireshark.png"/>
+To get feedback about the background fetch you can use a network proxy via OSX terminal window command `rvictl -s [your ios device UDID]` and Wireshark (on network device rvi0) to watch network traffic you can see the data task upload is occurring.  Tell Wireshark to filter only traffic between the phone, the ip address of the server you are uploading the document to, and the port the server is listening on:
+<img src="http://www.stonehill.edu/compsci/bdugan/LongRunningTaskFetchExample/Wireshark.png" height=500/>
 
-When you see the HTTP Response (200) and fin,ack (from the upload task running on the ios device) appear in the Wireshark capture the data task upload is complete.
+When you see the HTTP Response (200) and fin,ack (from the background fetch task running on the ios device) appear in the Wireshark capture the background fetch task is complete.
 
-### NSURLSessionDataTask as a background task
+After `UIApplicationDelegate -> application:performFetchWithCompletionHandler:` completes and the background fetch task completes the following methods are called (in this order):
+- `URLSession:dataTask:didReceiveResponse:completionHandler:`
+- `URLSession:dataTask:didReceiveData:`
+- `URLSession:task:didCompleteWithError:`
 
-I **deliberately** created initialized `NSURLSessionConfiguration` for a background task.  According to the iOS documentation an `NSURLSessionDataTask` is not supported as a background task.  The application will upload the data correctly as long as it is not placed in the background.  If the application is placed in the background and suspended (e.g. press the home button and swipe to another application):
-- iOS continues to send data to the server for a period of time
-- iOS begins to send TCP RST packets to the server to close the socket connection between the application and the server
-- iOS application waits in a suspended state
-
-<img src="http://www.stonehill.edu/compsci/bdugan/NSURLSessionDataTaskExample/Wireshark.png"/>
-
-When the application is brought to the foreground again, the data task upload is cancelled and the delegate method `NSURLSessionDelegate -> URLSession:task:didCompleteWithError:` is invoked:
+The user interface is updated with a new status and a string version of the response from the server.  Additionally output from the console during the execution of the app looks like this:
 
     2015-11-17 11:13:27.204 LongRunningTaskFetchExample[206:6560] -[AppDelegate application:didFinishLaunchingWithOptions:]
     2015-11-17 11:13:27.271 LongRunningTaskFetchExample[206:6560] -[AppDelegate applicationDidBecomeActive:]
