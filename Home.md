@@ -26,7 +26,9 @@ The xcode project should be imported into xcode and can be run from xcode (lots 
 - `URL`: enter the domain name or IP address of the web server you will upload the file to
 - `Data`: the server response from the fetch request
 
-To start the long running task background fetch use the xcode `Debug -> Simulate Background Fetch`.  This will put the application in the background and invoke `UIApplicationDelegate -> application:performFetchWithCompletionHandler:` which will start the background fetch.
+To start the long running task background fetch use the xcode `Debug -> Simulate Background Fetch`.  This will put the application in the background and invoke `UIApplicationDelegate -> application:performFetchWithCompletionHandler:` which will start the background fetch.  
+
+**NOTE:** do not put the application in the background manually (e.g. via the home button on the iOS device).  If you do this then the xcode `Debug -> Simulate Background Fetch` will not work.
 
 To get feedback about the background fetch you can use a network proxy via OSX terminal window command `rvictl -s [your ios device UDID]` and Wireshark (on network device rvi0) to watch network traffic you can see the data task upload is occurring.  Tell Wireshark to filter only traffic between the phone, the ip address of the server you are uploading the document to, and the port the server is listening on:
 <img src="http://www.stonehill.edu/compsci/bdugan/LongRunningTaskFetchExample/Wireshark.png" height=500/>
