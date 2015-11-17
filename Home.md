@@ -5,33 +5,26 @@ A minimized project that demonstrates how use the long running task Background f
 - an xcode project that will be deployed and run on your iOS device
 
 The webserver program `fetchserver.py` should be run on a machine accessible to your iOS device.  The program will accept upload requests from your iOS device.  **NOTE:** You must edit the postserver.py program and modify the `SERVERID` and `PORT` variables to configure them for the machine you are running the program on.  DO NOT USE `localhost` or `127.0.0.1` as the `SERVERID` instead use the name of the machine (e.g. `bowsprit`) or the IP address of the machine (e.g. `10.157.239.129`).  A run of the program looks like this (after receiving an upload request from your iOS device):
-<pre>
-bdugan$ python pushserver.py 
-Fri Oct 30 12:15:06 2015 Server STARTS with id: bowsprit port: 42000.  Use <ctrl-c> to stop.
-POST request received headers:
-Host: 10.157.239.129:42000
-Accept-Encoding: gzip, deflate
-Content-Type: application/octet-stream
-Content-Length: 11660088
-Accept-Language: en-us
-Accept: */*
-Connection: keep-alive
-User-Agent: NSURLSessionDataTaskExample/1 CFNetwork/711.5.6 Darwin/14.0.0
-START read of: 11660088  bytes.
-END read.
-10.157.239.121 - - [30/Oct/2015 12:15:21] "POST / HTTP/1.1" 200 -
-</pre>
+
+    Tue Nov 17 10:54:44 2015 Server STARTS with id: bowsprit port: 42000.  Use <ctrl-c> to stop.
+    GET request received headers:
+    Host: 10.157.239.129:42000
+    Connection: keep-alive
+    Accept-Encoding: gzip, deflate
+    User-Agent: LongRunningTaskFetchExample/1 CFNetwork/711.5.6 Darwin/14.0.0
+    Accept-Language: en-us
+    Accept: */*
+
+    10.157.239.121 - - [17/Nov/2015 10:59:57] "GET / HTTP/1.1" 200 -
 
 The xcode project should be imported into xcode and can be run from xcode (lots of good debugging feedback) or standalone after deployed to an iOS device. After downloading, building, deploying, and running the project you will see a simple UI:
 
-<img src="http://www.stonehill.edu/compsci/bdugan/NSURLSessionDataTaskExample/NSURLSessionDataTaskExampleScreenshot.png" height=500/>
+<img src="http://www.stonehill.edu/compsci/bdugan/LongRunningTaskFetchExample/Screenshot.png" height=500/>
 
-- `Domain/IP`: enter the domain name or IP address of the web server you will upload the file to
-- `Port`: the port that the web server is listening to
-- `State`: Ready, Uploading
-- `Upload%`: percent of file uploaded (0-100)
-- `Time(s)`: time elapsed since `Start Data Task` button pressed
-- `Start Data Task`: begins data task
+- `State`: Ready, Fetching
+- `Time(s)`: time elapsed since background fetch began
+- `URL`: enter the domain name or IP address of the web server you will upload the file to
+- `Data`: the server response from the fetch request
 
 Once the `Start Data Task` button is pressed an data task runs in the application's **foreground**.  The data task sends an HTTP POST request to the server to upload a large block of data (~11MB).  While the application is in foreground -> periodically updates upload status via `NSURLSessionTaskDelegate -> URLSession:task:didSendBodyData:totalBytesSent:totalBytesExpectedToSend:`
 
@@ -52,5 +45,25 @@ I **deliberately** created initialized `NSURLSessionConfiguration` for a backgro
 When the application is brought to the foreground again, the data task upload is cancelled and the delegate method `NSURLSessionDelegate -> URLSession:task:didCompleteWithError:` is invoked:
 
 <pre>
-2015-11-02 17:40:16.647 NSURLSessionDataTaskExample[282:16007] -[ViewController URLSession:task:didCompleteWithError:] http://10.157.239.129:42001 failed: Error Domain=NSURLErrorDomain Code=-997 "Lost connection to background transfer service" UserInfo=0x176985e0 {NSErrorFailingURLKey=http://10.157.239.129:42001/, NSErrorFailingURLStringKey=http://10.157.239.129:42001/, NSLocalizedDescription=Lost connection to background transfer service}
-</pre>
+    2015-11-17 11:13:27.204 LongRunningTaskFetchExample[206:6560] -[AppDelegate application:didFinishLaunchingWithOptions:]
+    2015-11-17 11:13:27.271 LongRunningTaskFetchExample[206:6560] -[AppDelegate applicationDidBecomeActive:]
+    2015-11-17 11:13:34.730 LongRunningTaskFetchExample[206:6560] -[AppDelegate applicationWillResignActive:]
+    2015-11-17 11:13:34.735 LongRunningTaskFetchExample[206:6560] -[AppDelegate applicationDidEnterBackground:]
+    2015-11-17 11:13:35.774 LongRunningTaskFetchExample[206:6560] -[AppDelegate application:performFetchWithCompletionHandler:] begin fetch
+    2015-11-17 11:13:35.779 LongRunningTaskFetchExample[206:6560] State: Background, BackgroundTimeRemaining: 28.954397
+    2015-11-17 11:13:35.798 LongRunningTaskFetchExample[206:6560] State: Background, BackgroundTimeRemaining: 28.942942
+    2015-11-17 11:13:35.799 LongRunningTaskFetchExample[206:6560] -[AppDelegate application:performFetchWithCompletionHandler:] end fetch
+    2015-11-17 11:13:36.273 LongRunningTaskFetchExample[206:6690] -[AppDelegate URLSession:dataTask:didReceiveResponse:completionHandler:]: <NSHTTPURLResponse: 0x165c7870> { URL: http://10.157.239.129:42000/ } { status code: 200, headers {
+    "Content-Length" = 101;
+    "Content-Type" = "text/html";
+    Date = "Tue, 17 Nov 2015 16:13:36 GMT";
+    Server = "BaseHTTP/0.3 Python/2.7.10";
+} }
+    2015-11-17 11:13:36.277 LongRunningTaskFetchExample[206:6690] -[AppDelegate URLSession:dataTask:didReceiveData:]: <html><head><title>GET RESPONSE</title></head><body><p>The fetch data was uploaded.</p></body></html>
+    2015-11-17 11:13:36.279 LongRunningTaskFetchExample[206:6690] State: Background, BackgroundTimeRemaining: 28.453642
+    2015-11-17 11:13:36.286 LongRunningTaskFetchExample[206:6690] -[AppDelegate URLSession:task:didCompleteWithError:] succeeded with response: <NSHTTPURLResponse: 0x165c7870> { URL: http://10.157.239.129:42000/ } { status code: 200, headers {
+    "Content-Length" = 101;
+    "Content-Type" = "text/html";
+    Date = "Tue, 17 Nov 2015 16:13:36 GMT";
+    Server = "BaseHTTP/0.3 Python/2.7.10";
+} }
