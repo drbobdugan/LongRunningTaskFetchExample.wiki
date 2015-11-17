@@ -57,7 +57,7 @@ When the application is brought to the foreground again, the data task upload is
     "Content-Type" = "text/html";
     Date = "Tue, 17 Nov 2015 16:13:36 GMT";
     Server = "BaseHTTP/0.3 Python/2.7.10";
-} }
+    } }
     2015-11-17 11:13:36.277 LongRunningTaskFetchExample[206:6690] -[AppDelegate URLSession:dataTask:didReceiveData:]: <html><head><title>GET RESPONSE</title></head><body><p>The fetch data was uploaded.</p></body></html>
     2015-11-17 11:13:36.279 LongRunningTaskFetchExample[206:6690] State: Background, BackgroundTimeRemaining: 28.453642
     2015-11-17 11:13:36.286 LongRunningTaskFetchExample[206:6690] -[AppDelegate URLSession:task:didCompleteWithError:] succeeded with response: <NSHTTPURLResponse: 0x165c7870> { URL: http://10.157.239.129:42000/ } { status code: 200, headers {
@@ -65,4 +65,4 @@ When the application is brought to the foreground again, the data task upload is
     "Content-Type" = "text/html";
     Date = "Tue, 17 Nov 2015 16:13:36 GMT";
     Server = "BaseHTTP/0.3 Python/2.7.10";
-} }
+    } }
