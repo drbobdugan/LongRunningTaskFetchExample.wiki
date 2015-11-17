@@ -34,11 +34,15 @@ To get feedback about the background fetch you can use a network proxy via OSX t
 When you see the HTTP Response (200) and fin,ack (from the background fetch task running on the ios device) appear in the Wireshark capture the background fetch task is complete.
 
 After `UIApplicationDelegate -> application:performFetchWithCompletionHandler:` completes and the background fetch task completes the following methods are called (in this order):
-- `URLSession:dataTask:didReceiveResponse:completionHandler:`
-- `URLSession:dataTask:didReceiveData:`
-- `URLSession:task:didCompleteWithError:`
+- `NSURLSessionDataDelegate -> URLSession:dataTask:didReceiveResponse:completionHandler:`
+- `NSURLSessionDataDelegate -> URLSession:dataTask:didReceiveData:`
+- `NSURLSessionTaskDelegate -> URLSession:task:didCompleteWithError:`
 
-The user interface is updated with a new status and a string version of the response from the server.  Additionally output from the console during the execution of the app looks like this:
+The user interface is updated with a new status and a string version of the response from the server.
+
+<img src="http://www.stonehill.edu/compsci/bdugan/LongRunningTaskFetchExample/ScreenshotII.png" height=500/>
+
+Additionally output from the console during the execution of the app looks like this:
 
     2015-11-17 11:13:27.204 LongRunningTaskFetchExample[206:6560] -[AppDelegate application:didFinishLaunchingWithOptions:]
     2015-11-17 11:13:27.271 LongRunningTaskFetchExample[206:6560] -[AppDelegate applicationDidBecomeActive:]
