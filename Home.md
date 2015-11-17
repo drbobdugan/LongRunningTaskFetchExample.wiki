@@ -68,3 +68,5 @@ Additionally output from the console during the execution of the app looks like 
     Date = "Tue, 17 Nov 2015 16:13:36 GMT";
     Server = "BaseHTTP/0.3 Python/2.7.10";
     } }
+
+Results of experimentation show that your iOS app has **30 seconds** from the moment `UIApplicationDelegate -> application:performFetchWithCompletionHandler:` is invoked to complete the fetch and process the response from the server.
