@@ -1,6 +1,6 @@
 ## LongRunningTaskFetchExample
 
-A minimized project that demonstrates how use the long running task Background fetch.  The project has two major pieces:
+A minimized project that demonstrates how use the long running task background fetch.  The project has two major pieces:
 - a python webserver program run on a host accessible to your iOS device
 - an xcode project that will be deployed and run on your iOS device
 
